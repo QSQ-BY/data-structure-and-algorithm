@@ -48,12 +48,11 @@ Node* get_new_node(int key){
 }
 
 bool has_red_node(Node* root){
-    return root->lchild == RED or root->rchild->color == RED;
+    return root->lchild->color == RED or root->rchild->color == RED;
 }
 
 Node* right_rotate(Node* root){
-    if(root==NIL) return root;
-    if(root->lchild == NIL and root->rchild == NIL) return root;
+    if(root==NIL or root->lchild == NIL) return root;
     Node* new_root = root->lchild;
     root->lchild = new_root->rchild;
     new_root->rchild = root;
@@ -61,8 +60,7 @@ Node* right_rotate(Node* root){
 }
 
 Node* left_rotate(Node* root){
-    if(root==NIL) return root;
-    if(root->lchild == NIL and root->rchild == NIL) return root;
+    if(root==NIL or root->rchild == NIL) return root;
     Node* new_root = root->rchild;
     root->rchild = new_root->lchild;
     new_root->lchild = root;
@@ -136,12 +134,14 @@ Node* insert(Node* root,int key){
 */
 
 Node* pre(Node* root){
+    if(root == NIL or root->lchild == NIL) return NIL;
     Node* p = root->lchild;
-    if(p->rchild != NIL) p = p->rchild;
+    while(p->rchild != NIL) p = p->rchild;
     return p;
 }
 
 Node* erase_maintain(Node* root,int key){
+    if(root == NIL) return root;
     if(C(L(root)) != DBLACK and C(R(root))!=DBLACK) return root;
     if(has_red_node(root)){
         //兄弟节点是红色
@@ -159,16 +159,17 @@ Node* erase_maintain(Node* root,int key){
     }else{
         //兄弟节点是黑色
         if((root->lchild->color == DBLACK and !has_red_node(root->rchild)) or
-            root->rchild->color == DBLACK and !has_red_node(root->lchild)){
+            (root->rchild->color == DBLACK and !has_red_node(root->lchild))){
             //兄弟节点没有任何红色子节点
             root->color++;
-            root->lchild--;
-            root->rchild--;
+            root->lchild->color--;
+            root->rchild->color--;
             return root;
         }
         if(root->rchild->color == DBLACK){
-            if(root->lchild->rchild->color ==RED){
-                //LR失衡
+            root->rchild->color--;//旋转前先消除右侧节点的双重黑
+            if(root->lchild->lchild->color != RED){
+                //左兄弟的外侧孩子为黑，内侧孩子为红：先转为 LL 情况
                 root->lchild = left_rotate(root->lchild);
             }
             root->lchild->color = root->color;//新根节点的颜色变为原根节点的颜色
@@ -177,8 +178,9 @@ Node* erase_maintain(Node* root,int key){
             root->lchild->color = BLACK;
             root->rchild->color = BLACK;//新根节点的子树的颜色强制改黑
         }else if(root->lchild->color == DBLACK){
-            if(root->rchild->lchild->color == RED){
-                //RL失衡
+            root->lchild->color--;//旋转前先消除左侧节点的双重黑
+            if(root->rchild->rchild->color != RED){
+                //右兄弟的外侧孩子为黑，内侧孩子为红：先转为 RR 情况
                 root->rchild = right_rotate(root->rchild);
             }
             root->rchild->color = root->color;
@@ -253,7 +255,7 @@ void test01(){
     
     //删除测试
     int x=0;
-    while(~scanf("%d",&x)){
+    while(scanf("%d",&x) == 1){
         printf("\n从红黑树中删除%d\n",x);
         root = erase(root,x);
         output(root);

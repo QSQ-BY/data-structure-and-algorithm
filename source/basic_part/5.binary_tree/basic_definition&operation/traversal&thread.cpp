@@ -92,25 +92,25 @@ void __inorder_thread(node* root){
     return;
 }
 
-//进行了上述的中序遍历之后，整个子树最右侧的那个节点，也就是中序遍历结果中
-//根节点前面的那个节点，也就是根节点的前驱，他是没有右子树的，线索化会让他
-//指向中序遍历中自己的后继，也就是树的最右侧节点会指向整个树的根节点
-//需要进行二次封装把他的右指针指向空
+//中序遍历结束后，pre_node 指向最后访问的节点，即树中最右侧的节点。
+//该节点没有中序后继，将其右指针置空，并标记为线索。
 node* inorder_thread(node* root){
     pre_node = nullptr;
     flag = 0;
     start = nullptr;
     __inorder_thread(root);
-    pre_node->right_child = nullptr;//把根节点的前驱指向空
+    if(pre_node == nullptr) return root;
+    pre_node->right_child = nullptr;
+    pre_node->right_tag = 1;
     return root;
 }
 
 node* get_next(node* root){
     if(root == nullptr) return nullptr;
     if(root->right_tag == 1) return root->right_child;
-    //右指针是真是的树就找到右子树中靠左的节点
+    //右指针指向实际子树时，找到右子树中最左侧的节点
     root = root->right_child;
-    while(root and root->left_tag == 0){
+    while(root and root->left_tag == 0 and root->left_child){
         root = root->left_child;
     }
     return root;

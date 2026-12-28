@@ -46,7 +46,7 @@ Node* erase(Node* root,int key){
     if(root == nullptr) return root;
     if(key<root->key) root->lchild = erase(root->lchild,key);
     else if(key > root->key) root->rchild = erase(root->rchild,key);
-    else if(root->key = key){
+    else if(root->key == key){
         //度为0 1 2的情况
         if(root->lchild == nullptr and root->rchild == nullptr){
             free(root);
@@ -70,9 +70,9 @@ Node* erase(Node* root,int key){
 //清理二叉排序树操作
 void clear(Node* root){
     if(root == nullptr) return;
-    if(root->lchild == nullptr and root->rchild == nullptr) free(root);
     clear(root->lchild);
     clear(root->rchild);
+    free(root);
     return;
 }
 

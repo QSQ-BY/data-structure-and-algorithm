@@ -109,6 +109,7 @@ void build_inorder_thread(node* root){
     inorder_root = nullptr;
     flag = false;
     __build_inorder_thread(root);
+    if(pre_node == nullptr) return;
     pre_node->rchild = nullptr;
     pre_node->right_tag = 1;
     return;
@@ -120,7 +121,7 @@ node* get_next(node* root){
         return root->rchild;
     }
     root = root->rchild;
-    while(root->left_tag == 0 and root->lchild){
+    while(root and root->left_tag == 0 and root->lchild){
         root = root->lchild;
     }
     return root;
