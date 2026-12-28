@@ -35,7 +35,7 @@ Node* insert(Node* root,int key){
 
 //寻找节点前驱
 Node* pre(Node* root){
-    if(root==nullptr) return root;
+    if(root==nullptr or root->lchild==nullptr) return nullptr;
     Node* temp = root->lchild;
     while(temp->rchild!=nullptr) temp=temp->rchild;
     return temp;
@@ -106,13 +106,14 @@ void test01(){
     printf("\n\n");
 
     int x = 0;
-    while(~scanf("%d",&x)){
+    while(scanf("%d",&x) == 1){
         printf("从二叉排序树中移除%d\n",x);
         root = erase(root,x);
         output(root);
         inorder(root);
         printf("\n\n");
     }
+    clear(root);
     return;
 }
 

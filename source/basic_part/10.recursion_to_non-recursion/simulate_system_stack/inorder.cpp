@@ -92,12 +92,20 @@ void non_inorder(Node* root){
     return;
 }
 
+void clear(Node* root){
+    if(root == nullptr) return;
+    clear(root->lchild);
+    clear(root->rchild);
+    delete root;
+}
+
 void test01(){
     Node* root = get_binary_tree(MAX_N);
     inorder(root);
     cout<<endl;
     non_inorder(root);
     cout<<endl;
+    clear(root);
     return;
 }
 

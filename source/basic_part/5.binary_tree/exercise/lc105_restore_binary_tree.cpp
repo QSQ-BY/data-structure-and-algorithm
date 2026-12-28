@@ -14,6 +14,8 @@ inorder 是同一棵树的中序遍历，
 #include <vector>
 #include <algorithm>
 #include <string>
+#include <unordered_set>
+#include <stdexcept>
 using namespace std;
 
 
@@ -28,9 +30,31 @@ struct TreeNode {
 };
 
 
+//先检查完整序列，避免递归建到一半才发现错误而遗留已分配结点。
+void check_traversals(const vector<int>& preorder,const vector<int>& inorder){
+    if(preorder.size() != inorder.size()) throw invalid_argument("遍历序列长度不一致");
+    unordered_set<int> keys(inorder.begin(),inorder.end());
+    if(keys.size() != inorder.size()) throw invalid_argument("重建不支持重复结点值");
+    vector<int> stack;
+    size_t pos = 0;
+    for(int key : preorder){
+        stack.push_back(key);
+        while(!stack.empty() and pos < inorder.size() and stack.back() == inorder[pos]){
+            stack.pop_back();
+            pos++;
+        }
+    }
+    if(pos != inorder.size()) throw invalid_argument("前序与中序序列不匹配");
+}
+
 class Solution{
 public:
     TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
+        check_traversals(preorder,inorder);
+        return build(preorder,inorder);
+    }
+private:
+    TreeNode* build(vector<int>& preorder, vector<int>& inorder) {
         if(preorder.size() == 0 or inorder.size() == 0) return nullptr;
         int pos = 0;//中序遍历根节点位置
         int n = preorder.size();
@@ -39,12 +63,12 @@ public:
         vector<int> pre_arr,in_arr;
         for(int i=1;i<=pos;i++) pre_arr.push_back(preorder[i]);
         for(int i=0;i<=pos-1;i++) in_arr.push_back(inorder[i]);
-        root->left = buildTree(pre_arr,in_arr);
+        root->left = build(pre_arr,in_arr);
         pre_arr.clear();
         in_arr.clear();
         for(int i = pos+1;i<n;i++) pre_arr.push_back(preorder[i]);
         for(int i = pos+1;i<n;i++) in_arr.push_back(inorder[i]);
-        root->right = buildTree(pre_arr,in_arr);
+        root->right = build(pre_arr,in_arr);
         return root;
     }
 };
@@ -53,6 +77,11 @@ public:
 class Solution2{
     public:
     TreeNode* build_tree(vector<int> preorder,vector<int> inorder){
+        check_traversals(preorder,inorder);
+        return build(preorder,inorder);
+    }
+private:
+    TreeNode* build(vector<int> preorder,vector<int> inorder){
         if(preorder.size()==0 or inorder.size()==0) return nullptr;
         int pos = 0;
         while(preorder[0]!=inorder[pos]) pos++;
@@ -66,7 +95,7 @@ class Solution2{
         for(int i = 0;i<=pos-1;i++){
             in_arr.push_back(inorder[i]);
         }
-        root->left = build_tree(pre_arr,in_arr);
+        root->left = build(pre_arr,in_arr);
         pre_arr.clear();
         in_arr.clear();
         for(int i = pos+1;i<n;i++){
@@ -75,7 +104,7 @@ class Solution2{
         for(int i = pos+1;i<n;i++){
             in_arr.push_back(inorder[i]);
         }
-        root->right = build_tree(pre_arr,in_arr);
+        root->right = build(pre_arr,in_arr);
         return root;
     }
 };

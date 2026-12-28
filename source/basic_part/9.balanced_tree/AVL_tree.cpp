@@ -63,7 +63,7 @@ Node* left_rotate(Node* root){
 
 //右旋
 Node* right_rotate(Node* root){
-    printf("left_rotate:%d\n",root->key);
+    printf("right_rotate:%d\n",root->key);
     Node* new_root = root->lchild;
     root->lchild = new_root->rchild;
     new_root->rchild = root;
@@ -172,7 +172,7 @@ void test01(){
     Node* root = NIL;
     int x;
     //插入测试
-    while(~scanf("%d",&x)){
+    while(scanf("%d",&x) == 1){
         if(x==-1) break;
         printf("向AVL树中插入%d\n",x);
         root = insert(root,x);
@@ -181,7 +181,7 @@ void test01(){
     }
 
     //删除测试
-    while(~scanf("%d",&x)){
+    while(scanf("%d",&x) == 1){
         if(x==-1) break;
         printf("从AVL树中删除%d\n",x);
         root = erase(root,x);
@@ -190,7 +190,7 @@ void test01(){
     }
 
     //查找测试
-    while(~scanf("%d",&x)){
+    while(scanf("%d",&x) == 1){
         if(x==-1) break;
         printf("从AVL树中查找%d : %d\n",x,find(root,x)!=NIL);
         printf("\n");

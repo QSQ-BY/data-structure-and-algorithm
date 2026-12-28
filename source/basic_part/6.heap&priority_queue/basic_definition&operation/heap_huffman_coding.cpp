@@ -34,8 +34,8 @@ void swap(node** arr,int i ,int j){
 //堆结构的操作
 heap* get_new_heap(int size){
     heap* h = (heap*)malloc(sizeof(heap));
-    h->__data = (node**)malloc(sizeof(node*)*size);
-    h->data = h->__data-1;
+    h->__data = (node**)malloc(sizeof(node*)*(static_cast<size_t>(size)+1));
+    h->data = h->__data;
     h->cnt = 0;
     h->size = size;
     return h;
@@ -131,8 +131,19 @@ int find_min_node(node** node_arr,int n){
     return index;
 }
 
-node* build_huffman_tree(node** node_arr,int n){
+bool valid_huffman_input(node** node_arr,int n){
+    if(n <= 0 or node_arr == nullptr) return false;
+    bool used[256] = {};
+    for(int i = 0;i < n;i++){
+        if(node_arr[i] == nullptr or node_arr[i]->freq < 0 or
+           used[(unsigned char)node_arr[i]->ch]) return false;
+        used[(unsigned char)node_arr[i]->ch] = true;
+    }
+    return true;
+}
 
+node* build_huffman_tree(node** node_arr,int n){
+    if(!valid_huffman_input(node_arr,n)) return nullptr;
     for(int i =1;i<n;i++){
         int min_index1 = 0;
         int min_index2 = 0;
@@ -151,7 +162,7 @@ node* build_huffman_tree(node** node_arr,int n){
 
 
 node* build_huffman_tree_heap(node** node_arr,int n){
-    if(n<=0 or node_arr == nullptr) return nullptr;
+    if(!valid_huffman_input(node_arr,n)) return nullptr;
     heap* h = get_new_heap(n);
     for(int i =0;i<n;i++){
         push_heap(h,node_arr[i]);

@@ -49,6 +49,8 @@ eg         3     *     (     4     +     5     )
 #include <algorithm>
 #include <string>
 #include <climits>
+#include <cctype>
+#include <stdexcept>
 using namespace std;
 class Solution{
 public:
@@ -83,6 +85,7 @@ public:
     }
 
     int calculate(string s){
+        s.erase(remove_if(s.begin(),s.end(),[](unsigned char c){return isspace(c);}),s.end());
         while(hasOuterBracket(s)){
             s = s.substr(1, s.size() - 2);
         }
@@ -98,7 +101,8 @@ public:
                 if(i == 0 || s[i - 1] == '(' || s[i - 1] == '[' || s[i - 1] == '{' ||
                 s[i - 1] == '+' || s[i - 1] == '-' || s[i - 1] == '*' || s[i - 1] == '/' || s[i-1]=='^'){
                     //判断逻辑（符号的前一位是运算符或者符号在第一位）
-                    continue; // 一元正负号，不当作二元运算符
+                    if(i == 0) weight[i] = 1; //开头的一元符号也参与拆分
+                    continue;
                 }
                 weight[i] = 1 + extra;
             }else if(s[i] == '*' || s[i] == '/'){
@@ -121,13 +125,11 @@ public:
         if(pos == -1){
             int num = 0;
             int sign = 1;
-            bool has_digit = false;
 
             for(int i = 0; i < (int)s.size(); i++){
                 if(s[i] == '-'){
-                    sign = -1;
+                    sign = -sign;
                 }else if(s[i] >= '0' && s[i] <= '9'){
-                    has_digit = true;
                     num = num * 10 + (s[i] - '0');
                 }
             }
@@ -135,13 +137,20 @@ public:
         }
         new_expression1 = s.substr(0, pos);
         new_expression2 = s.substr(pos + 1);
+        if(pos == 0 and (s[0] == '+' or s[0] == '-'))
+            return s[0] == '-' ? -calculate(new_expression2) : calculate(new_expression2);
         if(s[pos] == '+') return calculate(new_expression1) + calculate(new_expression2);
         else if(s[pos] == '-') return calculate(new_expression1) - calculate(new_expression2);
         else if(s[pos] == '*') return calculate(new_expression1) * calculate(new_expression2);
-        else if(s[pos] == '/') return calculate(new_expression1) / calculate(new_expression2);
+        else if(s[pos] == '/'){
+            int divisor = calculate(new_expression2);
+            if(divisor == 0) throw domain_error("除数不能为零");
+            return calculate(new_expression1) / divisor;
+        }
         else if(s[pos] == '^'){
             int a = calculate(new_expression1);
             int b = calculate(new_expression2);
+            if(b < 0) throw domain_error("整数求值不支持负指数");
             int result{1};
             for(int i=0;i<b;i++){
                 result = result*a;

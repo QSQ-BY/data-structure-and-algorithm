@@ -55,7 +55,7 @@ Node* insert_maintain(Node* root,Node* child,int pos){
     }
     node2->next[node2->n] = child->next[child->n];
     for(int i = root->n;i>=pos;i--){
-        root->key[i+1] = root->key[i];
+        if(i < root->n) root->key[i+1] = root->key[i];
         root->next[i+1] = root->next[i];
     }
     root->key[pos] = child->key[spos];
@@ -152,7 +152,7 @@ Node* erase_pos(Node* root,int pos){
 Node* right_rotate(Node* root,int pos){
     for(int i = rchild(root,pos)->n;i >=0;i--){
         //把该位置右孩子的值全部向后移动一位
-        rchild(root,pos)->key[i+1] = rchild(root,pos)->key[i];
+        if(i < rchild(root,pos)->n) rchild(root,pos)->key[i+1] = rchild(root,pos)->key[i];
         rchild(root,pos)->next[i+1] = rchild(root,pos)->next[i];
     }
     rchild(root,pos)->key[0] = root->key[pos];
@@ -171,7 +171,7 @@ Node* left_rotate(Node* root,int pos){
     root->key[pos] = rchild(root,pos)->key[0];
     lchild(root,pos)->next[lchild(root,pos)->n] = rchild(root,pos)->next[0];
     for(int i=0;i<=rchild(root,pos)->n-1;i++){
-        rchild(root,pos)->key[i] = rchild(root,pos)->key[i+1];
+        if(i+1 < rchild(root,pos)->n) rchild(root,pos)->key[i] = rchild(root,pos)->key[i+1];
         rchild(root,pos)->next[i]= rchild(root,pos)->next[i+1];
     }
     rchild(root,pos)->next[rchild(root,pos)->n] = nullptr;
@@ -184,7 +184,7 @@ Node* merge_node(Node* root,int pos){
     Node* new_node = get_new_node();
     //把左节点的所有信息拷贝到新节点中
     for(int i = 0;i<=lchild(root,pos)->n;i++){
-        new_node->key[i] = lchild(root,pos)->key[i];
+        if(i < lchild(root,pos)->n) new_node->key[i] = lchild(root,pos)->key[i];
         new_node->next[i]= lchild(root,pos)->next[i];
     }
     new_node->n = lchild(root,pos)->n;
@@ -193,7 +193,7 @@ Node* merge_node(Node* root,int pos){
     new_node->n++;
     //把右节点的所有信息接到新节点中
     for(int i =0;i<rchild(root,pos)->n+1;i++){
-        new_node->key[i+new_node->n] = rchild(root,pos)->key[i];
+        if(i < rchild(root,pos)->n) new_node->key[i+new_node->n] = rchild(root,pos)->key[i];
         new_node->next[i+new_node->n] = rchild(root,pos)->next[i];
     }
     new_node->n+= rchild(root,pos)->n;
@@ -202,7 +202,7 @@ Node* merge_node(Node* root,int pos){
     free(rchild(root,pos));
     //把根节点pos后面的值向前移
     for(int i= pos+1;i<=root->n;i++){
-        root->key[i-1] = root->key[i];
+        if(i < root->n) root->key[i-1] = root->key[i];
         root->next[i-1]= root->next[i];
     }
     root->next[pos] = new_node;
@@ -283,7 +283,7 @@ void test01(){
     }
 
     int x;
-    while(~scanf("%d",&x)){
+    while(scanf("%d",&x) == 1){
         printf("从B树中删除%d\n",x);
         root = erase(root,x);
         output(root);

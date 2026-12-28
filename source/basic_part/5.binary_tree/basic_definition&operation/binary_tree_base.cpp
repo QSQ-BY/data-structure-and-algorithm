@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <vector>
 #define MAX_NODE 10
 typedef struct node{
     int data;
@@ -27,20 +28,20 @@ node* insert(node* root,int data){
 //广度优先搜索（层序遍历）
 void bfs(node* root){
     if(root==nullptr) return;
-    node* queue[MAX_NODE+5];
+    std::vector<node*> queue;
     int head,tail;
     head = tail=0;
-    queue[tail] = root;
+    queue.push_back(root);
     tail++;
     while(head<tail){
         node* cur_node = queue[head];
         printf("\nnode:%d\n",cur_node->data);
         if(cur_node->lchild) {
-            queue[tail++] = cur_node->lchild;
+            queue.push_back(cur_node->lchild); tail++;
             printf("\t%d->%d\n(left)",cur_node->data,cur_node->lchild->data);
         }
         if(cur_node->rchild) {
-            queue[tail++] = cur_node->rchild;
+            queue.push_back(cur_node->rchild); tail++;
             printf("\t%d->%d\n(right)",cur_node->data,cur_node->rchild->data);
         }
         head++;
@@ -50,13 +51,14 @@ void bfs(node* root){
 
 //深度优先遍历
 int tot=0;
-void dfs(node* root){
+void dfs(node* root,bool first = true){
+    if(first) tot = 0;
     if(root == nullptr) return;
     int start,end;
     tot++;
     start = tot;
-    if(root->lchild) dfs(root->lchild);
-    if(root->rchild) dfs(root->rchild);
+    if(root->lchild) dfs(root->lchild,false);
+    if(root->rchild) dfs(root->rchild,false);
     tot++;
     end = tot;
     printf("%d:[%d,%d]\n",root->data,start,end);

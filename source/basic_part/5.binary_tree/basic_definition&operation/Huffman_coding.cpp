@@ -33,6 +33,13 @@ int find_min_node(node** node_arr,int len){
 
 //建立哈夫曼树
 node* build_huffman_tree(node** node_arr,int n){
+    if(n <= 0 or node_arr == nullptr) return nullptr;
+    bool used[256] = {};
+    for(int i = 0;i < n;i++){
+        if(node_arr[i] == nullptr or node_arr[i]->freq < 0 or
+           used[(unsigned char)node_arr[i]->ch]) return nullptr;
+        used[(unsigned char)node_arr[i]->ch] = true;
+    }
     for(int i=1;i<n;i++){
         int index1 = find_min_node(node_arr,n-i);
         swap_node(node_arr,index1,n-i);
@@ -49,8 +56,10 @@ node* build_huffman_tree(node** node_arr,int n){
 
 //提取编码信息
 void extract_huffman_code(node* root,char* buff,int k){
+    if(root == nullptr) return;
     buff[k] = 0;
     if(root->lchild == nullptr and root->rchild == nullptr){
+        if(k == 0){buff[0] = '0'; buff[1] = 0;}
         printf("%c:%s\n",root->ch,buff);
         return;
     }
@@ -78,10 +87,14 @@ void test01(){
     int n;//多少个字符
     char s[10];
     int freq;
-    scanf("%d",&n);
+    if(scanf("%d",&n) != 1 or n <= 0 or n > 256) return;
     node** node_arr = (node**)malloc(sizeof(node*)*n);
     for(int i=0;i<n;i++){
-        scanf("%s%d",s,&freq);
+        if(scanf("%9s%d",s,&freq) != 2 or s[1] != '\0' or freq < 0){
+            for(int j = 0;j < i;j++) clear(node_arr[j]);
+            free(node_arr);
+            return;
+        }
         node_arr[i] = get_new_node(freq,s[0]);
     }
     for(int i=0;i<n;i++){
@@ -89,6 +102,11 @@ void test01(){
     }
     //建立哈夫曼树
     node* root = build_huffman_tree(node_arr,n);
+    if(root == nullptr){
+        for(int i = 0;i < n;i++) clear(node_arr[i]);
+        free(node_arr);
+        return;
+    }
     //提取相关的编码信息
     char buff[10000];
     extract_huffman_code(root,buff,0);
